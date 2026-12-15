@@ -156,6 +156,7 @@
     .btn-primary { background: var(--primary-light); color: #fff; }
     .btn-dark { background: #1e293b; color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
+    .btn-info { background: #0284c7; color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
 
     .cart-bar {
@@ -181,6 +182,7 @@
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
     th { background: #f8fafc; font-weight: 700; }
+    .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .order-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
     .qty-picker-box { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0; }
@@ -326,17 +328,6 @@
     </div>
   </div>
 
-  <!-- Orders Modal -->
-  <div id="ordersModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>📋 ලැබුණු ඇණවුම් (Customer Orders)</h3>
-        <button type="button" class="btn-sm btn-dark" onclick="closeModal('ordersModal')">✕</button>
-      </div>
-      <div id="ordersList"></div>
-    </div>
-  </div>
-
   <!-- Admin Modal -->
   <div id="adminModal" class="modal-backdrop">
     <div class="modal">
@@ -404,7 +395,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, addDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, addDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
     const ADMIN_PIN = "Sasi@1995";
@@ -447,6 +438,10 @@
     const itemsCol = collection(db, "sasi_stores_items");
     const ordersCol = collection(db, "sasi_stores_orders");
 
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.remove("open");
+    };
+
     // Remove loader after smooth check
     setTimeout(() => {
       document.getElementById("loader").classList.add("hidden");
@@ -468,6 +463,7 @@
       if (pin === ADMIN_PIN) {
         isAdminUnlocked = true;
         sessionStorage.setItem(ADMIN_STORAGE_KEY, "1");
+        document.getElementById("adminModeStatus").textContent = "Admin Mode";
         renderAdminTable();
         document.getElementById("adminModal").classList.add("open");
       } else if (pin !== null) { alert("PIN අංකය වැරදියි!"); }
@@ -484,7 +480,7 @@
       renderItems();
     };
 
-    signInAnonymously(auth).catch((err) => {
+    signInAnonymously(auth).catch(() => {
       document.getElementById("syncStatusText").textContent = "⚠️ Local Mode";
     });
 
@@ -505,7 +501,6 @@
 
         onSnapshot(query(ordersCol, orderBy("createdAt", "desc")), (snap) => {
           orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          document.getElementById("orderCount").textContent = orders.length;
         });
       }
     });
@@ -679,26 +674,52 @@
       const price = parseFloat(document.getElementById("newPrice").value);
       if (!name || isNaN(price)) return alert("භාණ්ඩයේ නම සහ මිල ඇතුළත් කරන්න.");
       const id = "item-" + Date.now();
-      const newItem = { id, name, category: "Grocery", subCategory: document.getElementById("newSubCat").value.trim(), price, unit: document.getElementById("newUnit").value.trim() || "1 pc", inStock: true, image: document.getElementById("newImage").value.trim() };
+      const newItem = {
+        id,
+        name,
+        category: "Grocery",
+        subCategory: document.getElementById("newSubCat").value.trim(),
+        price,
+        unit: document.getElementById("newUnit").value.trim() || "1 pc",
+        inStock: true,
+        image: document.getElementById("newImage").value.trim()
+      };
       if (isCloudReady) await setDoc(doc(itemsCol, id), newItem);
-      else { items.push(newItem); renderItems(); }
-      document.getElementById("newName").value = ""; document.getElementById("newPrice").value = "";
+      else { items.push(newItem); renderItems(); renderAdminTable(); }
+      document.getElementById("newName").value = "";
+      document.getElementById("newPrice").value = "";
+      document.getElementById("newImage").value = "";
       alert("✅ භාණ්ඩය එකතු කරන ලදී!");
     };
 
     window.updatePrice = async function (id, curr) {
       const val = prompt("නව මිල (Rs.) ඇතුළත් කරන්න:", curr);
       if (val !== null && !isNaN(parseFloat(val))) {
-        if (isCloudReady) await updateDoc(doc(itemsCol, id), { price: parseFloat(val) });
-        else items.find(x => x.id === id).price = parseFloat(val);
+        const newPrice = parseFloat(val);
+        if (isCloudReady) await updateDoc(doc(itemsCol, id), { price: newPrice });
+        else { const target = items.find(x => x.id === id); if (target) target.price = newPrice; }
         renderItems();
+        renderAdminTable();
+      }
+    };
+
+    window.updateImage = async function (id, currImg) {
+      const val = prompt("Photo Path ඇතුළත් කරන්න (උදා: images/sugar.jpg):", currImg || "images/");
+      if (val !== null) {
+        const cleanPath = val.trim();
+        if (isCloudReady) await updateDoc(doc(itemsCol, id), { image: cleanPath });
+        else { const target = items.find(x => x.id === id); if (target) target.image = cleanPath; }
+        renderItems();
+        renderAdminTable();
       }
     };
 
     window.toggleStock = async function (id, curr) {
-      if (isCloudReady) await updateDoc(doc(itemsCol, id), { inStock: !(curr !== false) });
-      else items.find(x => x.id === id).inStock = !(curr !== false);
+      const nextStock = !(curr !== false);
+      if (isCloudReady) await updateDoc(doc(itemsCol, id), { inStock: nextStock });
+      else { const target = items.find(x => x.id === id); if (target) target.inStock = nextStock; }
       renderItems();
+      renderAdminTable();
     };
 
     window.renderAdminTable = function () {
@@ -715,20 +736,34 @@
         return isGrocery && matchSub && matchSearch;
       });
 
-      tbody.innerHTML = filtered.map(it => `
-        <tr>
-          <td><strong>${it.name}</strong><br><span style="font-size:0.75rem; color:var(--muted);">${it.unit || ""}</span></td>
-          <td>${it.subCategory || "-"}</td>
-          <td>Rs.${Number(it.price || 0).toFixed(2)}</td>
-          <td>${it.inStock !== false ? "In Stock" : "Out"}</td>
-          <td style="display:flex; gap:5px;"><button class="btn-sm btn-accent" onclick="updatePrice('${it.id}', ${it.price})">Price</button><button class="btn-sm btn-dark" onclick="toggleStock('${it.id}', ${it.inStock})">Stock</button></td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = filtered.map(it => {
+        const safeName = (it.name || "").replace(/'/g, "\\'");
+        const safeImg = (it.image || "").replace(/'/g, "\\'");
+        const imgLabel = safeImg ? safeImg : "No photo";
+
+        return `
+          <tr>
+            <td>
+              <strong>${it.name}</strong><br>
+              <span style="font-size:0.75rem; color:var(--muted);">${it.unit || "1 pc"} • ${imgLabel}</span>
+            </td>
+            <td>${it.subCategory || "-"}</td>
+            <td>Rs.${Number(it.price || 0).toFixed(2)}</td>
+            <td>${it.inStock !== false ? "In Stock" : "Out of Stock"}</td>
+            <td>
+              <div class="action-btns">
+                <button type="button" class="btn-sm btn-accent" onclick="updatePrice('${it.id}', ${Number(it.price || 0)})">Price</button>
+                <button type="button" class="btn-sm btn-info" onclick="updateImage('${it.id}', '${safeImg}')">Photo</button>
+                <button type="button" class="btn-sm btn-dark" onclick="toggleStock('${it.id}', ${it.inStock !== false})">Stock</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
     };
 
-    window.closeModal = function (id) { document.getElementById(id).classList.remove("open"); };
-
     renderItems();
+    renderAdminTable();
   </script>
 </body>
 </html>
