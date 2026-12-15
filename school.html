@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sasi Stores | School Supplies (පාසල් උපකරණ)</title>
+  <style>
+    :root {
+      --primary: #14532d;
+      --primary-light: #16a34a;
+      --accent: #f59e0b;
+      --bg: #f8fafc;
+      --card: rgba(255, 255, 255, 0.94);
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+    body {
+      background:
+        linear-gradient(rgba(240, 253, 244, 0.42), rgba(248, 250, 252, 0.52)),
+        url("images/bg.jpg") center / cover fixed no-repeat;
+      color: var(--text);
+      padding-bottom: 105px;
+      min-height: 100vh;
+    }
+
+    header {
+      background:
+        linear-gradient(125deg, rgba(15, 63, 34, 0.95), rgba(22, 101, 52, 0.90)),
+        url("images/bg.jpg") center / cover no-repeat;
+      color: #fff;
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+      border-bottom: 3px solid var(--accent);
+    }
+    .header-top {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(253, 230, 138, 0.45);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .brand h1 {
+      font-size: 1.65rem;
+      letter-spacing: 0.4px;
+      font-weight: 800;
+      line-height: 1.2;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    .brand h1 span.accent-text {
+      color: #fbbf24;
+    }
+    .brand p {
+      font-size: 0.86rem;
+      color: #ecfdf5;
+      margin-top: 6px;
+      font-weight: 500;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+    .header-actions { display: none; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .header-actions.admin-visible { display: flex; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+    button:hover { opacity: 0.94; transform: translateY(-1px); }
+    .btn-accent { background: var(--accent); color: #111827; box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35); }
+    .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.32); backdrop-filter: blur(4px); }
+    .btn-primary { background: var(--primary-light); color: #fff; }
+    .btn-dark { background: #1e293b; color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    .container { max-width: 1100px; margin: 18px auto; padding: 0 14px; }
+
+    .sync-banner {
+      background: rgba(220, 252, 231, 0.95);
+      color: #14532d;
+      border: 1px solid #86efac;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .controls input, .controls select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .controls input { flex: 1; min-width: 200px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(6px);
+    }
+    .item-img {
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #f1f5f9;
+      display: block;
+    }
+    .cat-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .item-name { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .item-unit { font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; }
+    .item-price { font-size: 1.12rem; font-weight: 800; color: var(--primary); margin-bottom: 10px; }
+    .out-badge { color: var(--danger); font-weight: 700; font-size: 0.85rem; margin-bottom: 10px; }
+
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(20, 83, 45, 0.97);
+      color: #fff;
+      padding: 12px 16px;
+      z-index: 60;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.18);
+      backdrop-filter: blur(6px);
+    }
+    .cart-bar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .admin-footer-link {
+      max-width: 1100px;
+      margin: 24px auto 8px;
+      padding: 0 14px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 8px;
+      padding-top: 6px;
+      padding-bottom: 6px;
+      width: fit-content;
+    }
+    .admin-footer-link button {
+      background: transparent;
+      color: var(--primary);
+      padding: 2px 6px;
+      font-size: 0.78rem;
+      text-decoration: underline;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .form-group label { font-size: 0.82rem; font-weight: 600; color: #334155; }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; }
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+
+    @media (max-width: 600px) {
+      .brand h1 { font-size: 1.32rem; }
+      header { padding: 16px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <span class="brand-badge">Books, Pens & Stationery</span>
+        <h1>📚 Sasi Stores <span class="accent-text">(පාසල් උපකරණ)</span></h1>
+        <p>Ruppe, Nildandahinna • Open: 7:00 AM – 8:30 PM • WhatsApp: 070 151 9332</p>
+      </div>
+      <div id="adminHeaderActions" class="header-actions">
+        <button class="btn-light" onclick="openOrdersModal()">📋 Orders (<span id="orderCount">0</span>)</button>
+        <button class="btn-accent" onclick="openAdminGate()">⚙️ Manage Shop</button>
+        <button class="btn-dark btn-sm" onclick="logoutAdmin()">Exit Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="sync-banner">
+      <span id="syncStatusText">⏳ Firebase Cloud Sync සම්බන්ධ වෙමින් පවතී... (sasi-stores-b13df)</span>
+      <span id="totalItemsBadge">0 Items</span>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="පාසල් උපකරණ සොයන්න (උදා: CR book, pen, pencil)..." oninput="renderItems()" />
+      <select id="categoryFilter" onchange="renderItems()">
+        <option value="All">සියලුම පාසල් අයිතම (All School)</option>
+        <option value="School">පාසල් උපකරණ (School)</option>
+      </select>
+    </div>
+
+    <div id="itemsGrid" class="grid"></div>
+  </div>
+
+  <div class="admin-footer-link">
+    <span id="adminModeStatus">Customer View</span> •
+    <button type="button" onclick="promptAdminLogin()">Admin Login</button>
+  </div>
+
+  <div class="cart-bar">
+    <div class="cart-bar-inner">
+      <div>
+        <strong>Cart: <span id="cartQty">0</span> items</strong> •
+        <span>Total: <strong>Rs. <span id="cartTotal">0.00</span></strong></span>
+      </div>
+      <button class="btn-accent" onclick="openCartModal()">View Cart & Order</button>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div id="cartModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🛍️ ඔබේ Cart එක (Order Summary)</h3>
+        <button class="btn-sm btn-dark" onclick="closeModal('cartModal')">✕</button>
+      </div>
+      <div id="cartItemsList"></div>
+      <hr style="margin:14px 0; border:none; border-top:1px solid var(--border);" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>ඔබේ නම (Name) *</label>
+          <input type="text" id="custName" placeholder="නම ඇතුළත් කරන්න" />
+        </div>
+        <div class="form-group">
+          <label>දුරකථන / WhatsApp අංකය *</label>
+          <input type="text" id="custPhone" placeholder="07X XXX XXXX" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>ලිපිනය / විශේෂ සටහන් (Address / Notes)</label>
+        <input type="text" id="custNote" placeholder="Ruppe / Nildandahinna ලිපිනය හෝ විස්තර" />
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+        <button class="btn-primary" onclick="placeOrder(false)">✅ Place Online Order</button>
+        <button class="btn-accent" onclick="placeOrder(true)">📲 Order via WhatsApp (0701519332)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders Modal -->
+  <div id="ordersModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📋 ලැබුණු ඇණවුම් (Customer Orders)</h3>
+        <button class="btn-sm btn-dark" onclick="closeModal('ordersModal')">✕</button>
+      </div>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ Manage School Supplies (Inventory & Pricing)</h3>
+        <button class="btn-sm btn-dark" onclick="closeModal('adminModal')">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>භාණ්ඩයේ නම (Item Name)</label>
+          <input type="text" id="newName" placeholder="උදා: CR Book 160 Pages" />
+        </div>
+        <div class="form-group">
+          <label>වර්ගය (Category)</label>
+          <select id="newCategory">
+            <option value="School">School</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>මිල (Rs.)</label>
+          <input type="number" id="newPrice" placeholder="380" min="0" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>ප්‍රමාණය / ඒකකය (Unit)</label>
+          <input type="text" id="newUnit" placeholder="1 pc / 1 pack" />
+        </div>
+        <div class="form-group">
+          <label>Photo Path (Optional)</label>
+          <input type="text" id="newImage" placeholder="images/cr-book.jpg" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="addNewItem()">➕ Add School Item</button>
+
+      <h4 style="margin-top:20px;">📦 දැනට තියෙන පාසල් උපකරණ</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Price (Rs.)</th>
+            <th>Stock</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="adminItemsTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, addDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+    const ADMIN_PIN = "1234";
+    const ADMIN_STORAGE_KEY = "sasi_stores_school_admin_unlocked";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA86tF9_v5TfVH-Rro5aabsb71zGCyMW7M",
+      authDomain: "sasi-stores-b13df.firebaseapp.com",
+      projectId: "sasi-stores-b13df",
+      storageBucket: "sasi-stores-b13df.firebasestorage.app",
+      messagingSenderId: "1058257062661",
+      appId: "1:1058257062661:web:0e64aab2a00f5aee5a856c",
+      measurementId: "G-400X4JW2W3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const PLACEHOLDER_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="#dbeafe"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#1e40af" font-family="sans-serif" font-size="16" font-weight="bold">School Supplies</text></svg>`
+    );
+
+    const itemImageMap = {};
+
+    const defaultSchoolItems = [
+      { id: "school-1", name: "CR Book (පිටු 160)", category: "School", price: 380, unit: "1 pc", inStock: true, image: "" },
+      { id: "school-2", name: "Blue Ballpoint Pen", category: "School", price: 45, unit: "1 pc", inStock: true, image: "" }
+    ];
+
+    let items = [];
+    let orders = [];
+    let cart = {};
+    let isCloudReady = false;
+    let isAdminUnlocked = false;
+
+    const itemsCol = collection(db, "sasi_stores_items");
+    const ordersCol = collection(db, "sasi_stores_orders");
+
+    function isSchoolItem(it) {
+      const cat = (it.category || "").toLowerCase();
+      return cat === "school" || cat.includes("school");
+    }
+
+    function applyAdminVisibility() {
+      const actions = document.getElementById("adminHeaderActions");
+      const status = document.getElementById("adminModeStatus");
+      if (isAdminUnlocked) {
+        actions.classList.add("admin-visible");
+        status.textContent = "Admin View Active";
+      } else {
+        actions.classList.remove("admin-visible");
+        status.textContent = "Customer View";
+        closeModal("adminModal");
+        closeModal("ordersModal");
+      }
+    }
+
+    function initAdminState() {
+      const params = new URLSearchParams(window.location.search);
+      const saved = sessionStorage.getItem(ADMIN_STORAGE_KEY) === "1";
+      isAdminUnlocked = saved;
+      applyAdminVisibility();
+
+      if (params.get("admin") === "1" && !isAdminUnlocked) {
+        promptAdminLogin();
+      }
+    }
+
+    window.promptAdminLogin = function () {
+      const pin = prompt("Admin PIN ඇතුළත් කරන්න:");
+      if (pin === ADMIN_PIN) {
+        isAdminUnlocked = true;
+        sessionStorage.setItem(ADMIN_STORAGE_KEY, "1");
+        applyAdminVisibility();
+      } else if (pin !== null) {
+        alert("PIN අංකය වැරදියි!");
+      }
+    };
+
+    window.logoutAdmin = function () {
+      isAdminUnlocked = false;
+      sessionStorage.removeItem(ADMIN_STORAGE_KEY);
+      applyAdminVisibility();
+    };
+
+    signInAnonymously(auth).catch((err) => {
+      console.error("Auth error:", err);
+      document.getElementById("syncStatusText").textContent = "⚠️ Local Mode (Firebase Auth පරීක්ෂා කරන්න)";
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        isCloudReady = true;
+        document.getElementById("syncStatusText").textContent = "🟢 Live Cloud Sync Active — School";
+
+        onSnapshot(itemsCol, async (snap) => {
+          const allDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          const schoolDocs = allDocs.filter(isSchoolItem);
+
+          if (schoolDocs.length === 0 && snap.empty) {
+            for (const item of defaultSchoolItems) {
+              await setDoc(doc(itemsCol, item.id), item);
+            }
+            return;
+          }
+
+          items = schoolDocs;
+          renderItems();
+          renderAdminTable();
+        });
+
+        const qOrders = query(ordersCol, orderBy("createdAt", "desc"));
+        onSnapshot(qOrders, (snap) => {
+          orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          document.getElementById("orderCount").textContent = orders.length;
+          renderOrders();
+        });
+      }
+    });
+
+    window.renderItems = function () {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("itemsGrid");
+
+      const filtered = items.filter(it => {
+        const matchQ = !q || (it.name || "").toLowerCase().includes(q) || (it.category || "").toLowerCase().includes(q);
+        return matchQ;
+      });
+
+      document.getElementById("totalItemsBadge").textContent = `${filtered.length} Items`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="grid-column:1/-1; color:var(--muted);">මෙම අංශයේ භාණ්ඩ තවම එකතු කර නැත.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(it => {
+        const mappedImg = itemImageMap[(it.name || "").trim()];
+        const hasCustomImg = typeof it.image === "string" && it.image.trim() !== "";
+        const imgSrc = hasCustomImg ? it.image.trim() : (mappedImg || PLACEHOLDER_IMG);
+
+        return `
+          <div class="card">
+            <div>
+              <img src="${imgSrc}" alt="${it.name || 'Item'}" class="item-img" onerror="if(this.src!=='${PLACEHOLDER_IMG}'){this.src='${PLACEHOLDER_IMG}';}" />
+              <span class="cat-tag">${it.category || "School"}</span>
+              <div class="item-name">${it.name || ""}</div>
+              <div class="item-unit">${it.unit || "1 pc"}</div>
+            </div>
+            <div>
+              ${it.inStock !== false
+                ? `<div class="item-price">Rs. ${Number(it.price || 0).toFixed(2)}</div>
+                   <button class="btn-primary btn-sm" style="width:100%;" onclick="addToCart('${it.id}')">+ Add to Cart</button>`
+                : `<div class="out-badge">Out of Stock</div>
+                   <button class="btn-sm btn-dark" style="width:100%; opacity:0.5;" disabled>Unavailable</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.addToCart = function (id) {
+      cart[id] = (cart[id] || 0) + 1;
+      updateCartBar();
+    };
+
+    function updateCartBar() {
+      let qty = 0, total = 0;
+      for (const [id, c] of Object.entries(cart)) {
+        const item = items.find(i => i.id === id);
+        if (item && c > 0) {
+          qty += c;
+          total += Number(item.price || 0) * c;
+        }
+      }
+      document.getElementById("cartQty").textContent = qty;
+      document.getElementById("cartTotal").textContent = total.toFixed(2);
+    }
+
+    window.openCartModal = function () {
+      const list = document.getElementById("cartItemsList");
+      const entries = Object.entries(cart).filter(([_, c]) => c > 0);
+      if (entries.length === 0) {
+        list.innerHTML = `<p style="color:var(--muted);">Cart එක හිස්ව ඇත. භාණ්ඩ තෝරන්න.</p>`;
+      } else {
+        let total = 0;
+        list.innerHTML = entries.map(([id, c]) => {
+          const item = items.find(i => i.id === id);
+          if (!item) return "";
+          const sub = Number(item.price || 0) * c;
+          total += sub;
+          return `<div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span><strong>${item.name}</strong> × ${c}</span>
+            <span>Rs. ${sub.toFixed(2)}</span>
+          </div>`;
+        }).join("") + `<div style="text-align:right; font-weight:800; margin-top:8px;">Total: Rs. ${total.toFixed(2)}</div>`;
+      }
+      document.getElementById("cartModal").classList.add("open");
+    };
+
+    window.placeOrder = async function (viaWhatsApp) {
+      const entries = Object.entries(cart).filter(([_, c]) => c > 0);
+      if (entries.length === 0) return alert("කරුණාකර මුලින් භාණ්ඩ Cart එකට එක් කරන්න.");
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const note = document.getElementById("custNote").value.trim();
+      if (!name || !phone) return alert("කරුණාකර නම සහ දුරකථන අංකය ඇතුළත් කරන්න.");
+
+      let total = 0;
+      const orderLines = [];
+      for (const [id, c] of entries) {
+        const item = items.find(i => i.id === id);
+        if (item) {
+          const sub = Number(item.price || 0) * c;
+          total += sub;
+          orderLines.push(`${item.name} x${c} (Rs.${sub})`);
+        }
+      }
+
+      const orderData = {
+        customerName: name,
+        phone,
+        note,
+        category: "School",
+        items: orderLines,
+        total,
+        createdAt: Date.now()
+      };
+
+      if (isCloudReady) {
+        await addDoc(ordersCol, orderData);
+      }
+
+      if (viaWhatsApp) {
+        const msg = `*Sasi Stores (School) Order*\nName: ${name}\nPhone: ${phone}\nNote: ${note || "-"}\n\nItems:\n- ${orderLines.join("\n- ")}\n\n*Total: Rs. ${total.toFixed(2)}*`;
+        window.open(`https://wa.me/94701519332?text=${encodeURIComponent(msg)}`, "_blank");
+      } else {
+        alert("ඔබේ ඇණවුම සාර්ථකව යොමු කරන ලදී!");
+      }
+
+      cart = {};
+      updateCartBar();
+      closeModal("cartModal");
+    };
+
+    window.openOrdersModal = function () {
+      if (!isAdminUnlocked) return promptAdminLogin();
+      renderOrders();
+      document.getElementById("ordersModal").classList.add("open");
+    };
+
+    function renderOrders() {
+      const box = document.getElementById("ordersList");
+      if (orders.length === 0) {
+        box.innerHTML = `<p style="color:var(--muted);">තවම ඇණවුම් ලැබී නැත.</p>`;
+        return;
+      }
+      box.innerHTML = orders.map(o => `
+        <div class="order-card">
+          <div style="display:flex; justify-content:space-between; font-weight:700;">
+            <span>${o.customerName} (${o.phone})</span>
+            <span>Rs. ${Number(o.total || 0).toFixed(2)}</span>
+          </div>
+          <div style="font-size:0.82rem; color:var(--muted); margin:4px 0;">Note: ${o.note || "-"}</div>
+          <div style="font-size:0.86rem;">${(o.items || []).join(", ")}</div>
+        </div>
+      `).join("");
+    }
+
+    window.openAdminGate = function () {
+      if (isAdminUnlocked) {
+        renderAdminTable();
+        document.getElementById("adminModal").classList.add("open");
+        return;
+      }
+      const pin = prompt("Admin PIN ඇතුළත් කරන්න:");
+      if (pin === ADMIN_PIN) {
+        isAdminUnlocked = true;
+        sessionStorage.setItem(ADMIN_STORAGE_KEY, "1");
+        applyAdminVisibility();
+        renderAdminTable();
+        document.getElementById("adminModal").classList.add("open");
+      } else if (pin !== null) {
+        alert("PIN අංකය වැරදියි!");
+      }
+    };
+
+    window.addNewItem = async function () {
+      if (!isAdminUnlocked) return;
+      const name = document.getElementById("newName").value.trim();
+      const category = "School";
+      const price = parseFloat(document.getElementById("newPrice").value);
+      const unit = document.getElementById("newUnit").value.trim() || "1 pc";
+      const imageInput = document.getElementById("newImage");
+      const image = imageInput ? imageInput.value.trim() : "";
+      if (!name || isNaN(price)) {
+        return alert("භාණ්ඩයේ නම සහ මිල (Rs.) නිවැරදිව ඇතුළත් කරන්න.");
+      }
+
+      const id = "school-" + Date.now();
+      const newItem = { id, name, category, price, unit, inStock: true, image };
+
+      try {
+        if (isCloudReady) {
+          await setDoc(doc(itemsCol, id), newItem);
+        } else {
+          items.push(newItem);
+          renderItems();
+          renderAdminTable();
+        }
+        document.getElementById("newName").value = "";
+        document.getElementById("newPrice").value = "";
+        document.getElementById("newUnit").value = "";
+        if (imageInput) imageInput.value = "";
+        alert("✅ අලුත් පාසල් භාණ්ඩය සාර්ථකව එකතු කරන ලදී!");
+      } catch (err) {
+        console.error("Add item error:", err);
+        alert("❌ භාණ්ඩය එකතු කිරීමට නොහැකි විය: " + err.message);
+      }
+    };
+
+    window.updatePrice = async function (id, currentPrice) {
+      if (!isAdminUnlocked) return;
+      const val = prompt("නව මිල (Rs.) ඇතුළත් කරන්න:", currentPrice);
+      const num = parseFloat(val);
+      if (val !== null && !isNaN(num)) {
+        if (isCloudReady) {
+          await updateDoc(doc(itemsCol, id), { price: num });
+        } else {
+          const it = items.find(x => x.id === id);
+          if (it) it.price = num;
+          renderItems();
+          renderAdminTable();
+        }
+      }
+    };
+
+    window.updateImage = async function (id, currentImage) {
+      if (!isAdminUnlocked) return;
+      const val = prompt("Photo path එක ඇතුළත් කරන්න (උදා: images/cr-book.jpg):", currentImage || "");
+      if (val !== null) {
+        if (isCloudReady) {
+          await updateDoc(doc(itemsCol, id), { image: val.trim() });
+        } else {
+          const it = items.find(x => x.id === id);
+          if (it) it.image = val.trim();
+          renderItems();
+          renderAdminTable();
+        }
+      }
+    };
+
+    window.toggleStock = async function (id, currentStock) {
+      if (!isAdminUnlocked) return;
+      const nextStock = !(currentStock !== false);
+      if (isCloudReady) {
+        await updateDoc(doc(itemsCol, id), { inStock: nextStock });
+      } else {
+        const it = items.find(x => x.id === id);
+        if (it) it.inStock = nextStock;
+        renderItems();
+        renderAdminTable();
+      }
+    };
+
+    window.deleteItem = async function (id) {
+      if (!isAdminUnlocked) return;
+      if (!confirm("මෙම භාණ්ඩය මකන්නද?")) return;
+      if (isCloudReady) {
+        await deleteDoc(doc(itemsCol, id));
+      } else {
+        items = items.filter(x => x.id !== id);
+        renderItems();
+        renderAdminTable();
+      }
+    };
+
+    function renderAdminTable() {
+      const tbody = document.getElementById("adminItemsTable");
+      tbody.innerHTML = items.map(it => `
+        <tr>
+          <td><strong>${it.name}</strong><br><span style="font-size:0.75rem; color:var(--muted);">${it.unit || ""}</span></td>
+          <td>Rs. ${Number(it.price || 0).toFixed(2)}</td>
+          <td>${it.inStock !== false ? "In Stock" : "Out"}</td>
+          <td style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="btn-sm btn-accent" onclick="updatePrice('${it.id}', ${it.price || 0})">Price</button>
+            <button class="btn-sm btn-primary" onclick="updateImage('${it.id}', '${(it.image || "").replace(/'/g, "\\'")}')">Photo</button>
+            <button class="btn-sm btn-dark" onclick="toggleStock('${it.id}', ${it.inStock !== false})">Stock</button>
+            <button class="btn-sm btn-danger" onclick="deleteItem('${it.id}')">Del</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.remove("open");
+    };
+
+    initAdminState();
+    renderItems();
+  </script>
+</body>
+</html>
